@@ -345,3 +345,16 @@ def test_view_dist_restricts_na_columns_to_selection():
 
     assert "excluded_na" not in na_options
     assert "selected_na" in na_options
+
+
+@pytest.mark.skipif(not ALTAIR_AVAILABLE, reason="Altair is not available")
+@pytest.mark.parametrize("colliding_name", ["index", "variable", "value"])
+def test_plot_corr_handles_columns_named_like_labels(colliding_name):
+    """A column named after a reshaped field must not break the chart."""
+    data = DataFrame({colliding_name: [1, np.nan, 3, np.nan], "other": [np.nan, 2, 3, np.nan]})
+
+    chart = plot_corr(data, mask_diag=False)
+
+    assert set(chart.data["index"]) == {colliding_name, "other"}
+    assert set(chart.data["variable"]) == {colliding_name, "other"}
+    assert chart.data["value"].notna().all()

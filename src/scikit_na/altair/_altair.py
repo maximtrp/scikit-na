@@ -41,7 +41,7 @@ from altair import (
     value,
 )
 from ipywidgets import interact, widgets
-from numpy import arange, fill_diagonal, nan
+from numpy import arange, fill_diagonal, nan, repeat, tile
 from pandas import DataFrame, Series
 from pandas.api.types import is_bool_dtype
 
@@ -820,17 +820,13 @@ def plot_corr(
         corr_values = data_corr.to_numpy(copy=True)
         fill_diagonal(corr_values, nan)
         data_corr = DataFrame(corr_values, index=data_corr.index, columns=data_corr.columns)
-    # Drop any index/column names first: they would otherwise collide with the
-    # "index"/"variable"/"value" names that the reshaping below relies on.
-    data_corr = data_corr.rename_axis(index=None, columns=None)
-    data_corr_melt = (
-        data_corr.rename_axis(index="index")
-        .reset_index()
-        .melt(
-            id_vars=["index"],
-            var_name="variable",
-            value_name="value",
-        )
+    labels = data_corr.columns.to_numpy()
+    data_corr_melt = DataFrame(
+        {
+            "index": tile(labels, len(labels)),
+            "variable": repeat(labels, len(labels)),
+            "value": data_corr.to_numpy().ravel(order="F"),
+        }
     )
 
     base = Chart(data_corr_melt, **chart_kws).encode(x=X(**x_kws), y=Y(**y_kws))
