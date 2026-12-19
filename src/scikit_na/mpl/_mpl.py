@@ -228,7 +228,7 @@ def plot_heatmap(
         names = ["Filled", "Droppable", "NA"]
     # Pin the colour limits so that a category always maps to the same colour,
     # instead of seaborn rescaling to whichever categories happen to be present.
-    sb_kws = {"cbar": False, "vmin": 0, "vmax": 1, **(sb_kws or {})}
+    sb_kws = {"cmap": cmap, "cbar": False, "vmin": 0, "vmax": 1, **(sb_kws or {})}
 
     cols = _select_cols(data, columns).tolist()
     data_na = data.loc[:, cols].isna()
@@ -251,12 +251,13 @@ def plot_heatmap(
         **(legend_kws or {}),
     }
 
-    ax_heatmap = heatmap(data_na, cmap=cmap, **sb_kws)
+    ax_heatmap = heatmap(data_na, **sb_kws)
     ax_heatmap.yaxis.set_visible(yaxis)
     ax_heatmap.xaxis.set_visible(xaxis)
-    legend_elements = [Patch(facecolor=cmap[0]), Patch(facecolor=cmap[-1])]
+    mesh = ax_heatmap.collections[0]
+    legend_elements = [Patch(facecolor=mesh.to_rgba(0.0)), Patch(facecolor=mesh.to_rgba(1.0))]
     if droppable:
-        legend_elements.insert(1, Patch(facecolor=cmap[1]))
+        legend_elements.insert(1, Patch(facecolor=mesh.to_rgba(0.5)))
     ax_heatmap.legend(legend_elements, labels, **legend_kws)
 
     return ax_heatmap

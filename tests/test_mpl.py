@@ -229,3 +229,13 @@ def test_plot_heatmap_sb_kws_can_override_color_limits(sample_data):
     ax = plot_heatmap(sample_data, sb_kws={"cbar": False, "vmin": 0, "vmax": 2})
 
     assert ax.collections[0].get_clim() == (0.0, 2.0)
+
+
+def test_plot_heatmap_sb_kws_can_override_cmap(sample_data):
+    """A colormap passed in `sb_kws` must apply to both the heatmap and its legend."""
+    ax = plot_heatmap(sample_data, sb_kws={"cmap": "viridis"})
+
+    viridis = matplotlib.colormaps["viridis"]
+    legend_colors = [patch.get_facecolor() for patch in ax.get_legend().get_patches()]
+    assert ax.collections[0].cmap.name == "viridis"
+    assert legend_colors == [viridis(0.0), viridis(0.5), viridis(1.0)]
