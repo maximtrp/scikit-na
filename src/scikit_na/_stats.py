@@ -605,7 +605,7 @@ def model(
     cols = _select_cols(data, columns)
     cols_pred = setdiff1d(cols, [col_na])
 
-    non_numeric = [col for col in cols_pred if not _is_numeric_series(data[col])]
+    non_numeric = [col for col in cols_pred if not _is_numeric_dtype(data[col])]
     if non_numeric:
         raise ValueError(
             "Predictor columns must be numeric, but these are not: "
@@ -614,6 +614,8 @@ def model(
         )
 
     data_copy = data.loc[:, [*cols_pred.tolist(), col_na]].copy()
+    bool_cols = [col for col in cols_pred if _is_bool_dtype(data[col])]
+    data_copy = data_copy.astype(dict.fromkeys(bool_cols, float))
 
     if not fit_kws:
         fit_kws = {}

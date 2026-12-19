@@ -713,3 +713,26 @@ def test_stairs_with_no_missing_values_keeps_every_column():
 
     assert result["Columns"].tolist() == ["(Whole dataset)", "a", "b", "c"]
     assert result["Instances"].tolist() == [3, 3, 3, 3]
+
+
+@pytest.mark.parametrize("dtype", ["bool", "boolean"])
+def test_model_accepts_boolean_predictors(dtype):
+    """Boolean predictors must give the same fit as their 0/1 encoding."""
+    rng = np.random.default_rng(0)
+    data = DataFrame({"age": rng.normal(size=200), "flag": rng.random(200) > 0.5, "y": rng.normal(size=200)})
+    data.loc[rng.random(200) < 0.3, "y"] = np.nan
+    expected = model(data.astype({"flag": int}), col_na="y", fit_kws={"disp": 0})
+
+    result = model(data.astype({"flag": dtype}), col_na="y", fit_kws={"disp": 0})
+
+    pd.testing.assert_series_equal(result.params, expected.params)
+
+
+def test_model_accepts_nullable_boolean_with_na():
+    """Rows with a missing boolean predictor are dropped, as for other predictors."""
+    rng = np.random.default_rng(0)
+    data = DataFrame({"flag": Series(rng.random(200) > 0.5, dtype="boolean"), "y": rng.normal(size=200)})
+    data.loc[rng.random(200) < 0.3, "y"] = np.nan
+    data.loc[:9, "flag"] = pd.NA
+
+    assert model(data, col_na="y", fit_kws={"disp": 0}).nobs == 190
