@@ -4,8 +4,8 @@ from __future__ import annotations
 
 __all__ = ["correlate", "describe", "model", "stairs", "summary", "test_hypothesis"]
 
-from collections.abc import Iterable, Sequence
-from typing import Any, Callable
+from collections.abc import Callable, Iterable, Sequence
+from typing import Any
 
 from numpy import array, ndarray, r_, setdiff1d
 from pandas import CategoricalDtype, DataFrame, Index, Series, StringDtype, concat

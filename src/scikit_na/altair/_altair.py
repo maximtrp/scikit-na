@@ -712,7 +712,7 @@ def plot_heatmap(
     else:
         data_copy = data_copy.astype(int)
 
-    data_copy = data_copy.replace(dict(zip([0, 1, 2], names)))
+    data_copy = data_copy.replace(dict(zip([0, 1, 2], names, strict=False)))
 
     # Reshape under private names first: a selected column may well be called
     # "Rows"/"Columns"/"Values", which melt() would reject as a clash.
