@@ -379,3 +379,9 @@ def test_col_with_most_nas_picks_the_emptiest_column():
     )
 
     assert _col_with_most_nas(data, ["a", "b", "c"]) == "b"
+
+
+def test_report_rejects_empty_column_selection(sample_data):
+    """An empty selection must fail with a clear error before any tab is built."""
+    with pytest.raises(ValueError, match="At least one column is required"):
+        report(sample_data, columns=[])

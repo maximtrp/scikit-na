@@ -450,6 +450,8 @@ def report(
 
     # Prepare data
     cols = _select_cols(data, columns).tolist()
+    if not cols:
+        raise ValueError("At least one column is required to build a report.")
     na_counts = data.loc[:, cols].isna().sum(axis=0)
     na_cols = na_counts[na_counts > 0].sort_values(ascending=False).index.to_numpy()
 
