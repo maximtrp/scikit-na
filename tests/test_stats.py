@@ -536,6 +536,22 @@ def test_test_hypothesis_forwards_kwargs_and_controls_sample_nas():
     assert retained["value"] == (1, 1)
 
 
+def test_test_hypothesis_with_duplicate_index():
+    data = DataFrame(
+        {"group": [1.0, np.nan, np.nan, 1.0], "value": [10, 100, 200, 20]},
+        index=[0, 1, 0, 1],
+    )
+
+    result = test_hypothesis(
+        data,
+        col_na="group",
+        columns=["value"],
+        test_fn=lambda filled, missing: (filled.tolist(), missing.tolist()),
+    )
+
+    assert result["value"] == ([10, 20], [100, 200])
+
+
 def test_test_hypothesis_uses_per_column_functions():
     data = DataFrame({"group": [1.0, 1.0, np.nan, np.nan], "a": [1, 2, 3, 4], "b": [5, 6, 7, 8]})
 
