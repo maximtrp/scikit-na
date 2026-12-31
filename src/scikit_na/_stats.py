@@ -708,15 +708,15 @@ def test_hypothesis(
     """
 
     def _get_groups(data, groups, col, dropna=True):
-        grp1 = data.loc[groups[False], col]
-        grp2 = data.loc[groups[True], col]
+        grp1 = data[col].iloc[groups[False]]
+        grp2 = data[col].iloc[groups[True]]
         if dropna:
             grp1 = grp1.dropna()
             grp2 = grp2.dropna()
         return grp1, grp2
 
-    # Grouping data by NA/non-NA values in `col_na`
-    groups = data.groupby(data[col_na].isna()).groups
+    # Use positions because an index label can occur in both samples.
+    groups = data.groupby(data[col_na].isna()).indices
     if True not in groups or False not in groups:
         raise ValueError(f"Column '{col_na}' must have both missing and non-missing values to run hypothesis tests")
 
